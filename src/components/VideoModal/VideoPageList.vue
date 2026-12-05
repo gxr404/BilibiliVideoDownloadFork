@@ -2,6 +2,7 @@
   <div class="video-list">
     <button
       v-for="item in pages"
+      v-show="(item.title || item.showTitle).includes(keyword)"
       :key="item.page"
       type="button"
       class="video-item"

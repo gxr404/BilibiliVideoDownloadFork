@@ -45,6 +45,7 @@
             <div class="fr ac jsb mt16">
               <div>选择视频</div>
               <div>
+                <span class="select-count mr8" v-show="selected.length">已选中 {{ selected.length }} 个视频</span>
                 <a-checkbox :checked="allSelected" @change="onAllSelectedChange">全选</a-checkbox>
                 <a-checkbox v-model:checked="saveFilePrefix">保留[P?]</a-checkbox>
               </div>
@@ -258,7 +259,7 @@ defineExpose({
       width: 358px;
     }
   }
-  .search-count {
+  .search-count,.select-count {
     margin-top: 6px;
     color: #777;
     font-size: 12px;
