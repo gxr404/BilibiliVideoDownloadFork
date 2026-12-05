@@ -28,7 +28,7 @@ jobs:
         # —— https://docs.github.com/zh/actions/using-github-hosted-runners/using-github-hosted-runners/about-github-hosted-runners#supported-runners-and-hardware-resources
         # macos-15-intel is an Intel runner, macos-14 is Apple silicon
         # —— https://github.blog/changelog/2025-09-19-github-actions-macos-13-runner-image-is-closing-down/
-        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-15-intel, macos-14]
+        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-15-intel, macos-15]
 
     # create steps
     steps:
@@ -63,7 +63,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build mac arm app
-        if: matrix.os == 'macos-14'
+        if: matrix.os == 'macos-15'
         run: |
           npm run electron:build -- --arm64
         env:
@@ -96,7 +96,7 @@ jobs:
           npx rimraf "dist_electron/!(*.dmg)"
 
       - name: cleanup artifacts for macos arm
-        if: matrix.os == 'macos-14'
+        if: matrix.os == 'macos-15'
         run: |
           npx rimraf "dist_electron/!(*.dmg)"
 
