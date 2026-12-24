@@ -143,7 +143,7 @@ export default async (videoInfo: TaskData, event: IpcMainEvent, setting: Setting
     headers: {
       'User-Agent': getUserAgent(),
       referer: videoInfo.url
-    },
+    } as any,
     cookie: `SESSDATA=${setting.SESSDATA}`
   }
   function videoProgressNotify (progress: any) {
@@ -164,26 +164,39 @@ export default async (videoInfo: TaskData, event: IpcMainEvent, setting: Setting
   }
   // >>>>>>>>>>>>>>>>>>>>>>>>>>>>>> 下载视频 <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
   log.info('⭐️ 开始下载视频: ', videoInfo.downloadUrl.video)
+  function processVideo () {
+    const videoConfig = {
+      ...downloadConfig
+    }
+    // 部分国外CDN(https://upos-sz-mirrorcosov.bilivideo.com/)要求请求头range
+    // https://github.com/jackwener/bilibili-cli/issues/36
+    // https://github.com/yt-dlp/yt-dlp/issues/17847
+    videoConfig.headers.Range = 'bytes=0-'
+    const stream = got.stream(videoInfo.downloadUrl.video, videoConfig)
+    stream.on('downloadProgress', throttle(videoProgressNotify, 4000))
+    stream.on('error', async (error: any) => {
+      log.error(`视频下载失败：${videoInfo.title}--${error.message}`)
+      log.error(`------${videoInfo.downloadUrl.video}, ${JSON.stringify(downloadConfig)}`)
+      const updateData = {
+        id: videoInfo.id,
+        status: STATUS.FAIL
+      }
+      // store.set(`taskList.${videoInfo.id}`, {
+      //   ...videoInfo,
+      //   ...updateData
+      // })
+      // store.set(`taskList.${videoInfo.id}`, Object.assign(videoInfo, updateData))
+      // 防止最后一次节流把错误状态给覆盖掉
+      // await sleep(500)
+      event.reply('download-video-status', updateData)
+      updateStore(videoInfo.id, Object.assign(videoInfo, updateData))
+    })
+    // console.log(stream)
+    return stream
+  }
+
   await pipeline(
-    got.stream(videoInfo.downloadUrl.video, downloadConfig)
-      .on('downloadProgress', throttle(videoProgressNotify, 4000))
-      .on('error', async (error: any) => {
-        log.error(`视频下载失败：${videoInfo.title}--${error.message}`)
-        log.error(`------${videoInfo.downloadUrl.video}, ${JSON.stringify(downloadConfig)}`)
-        const updateData = {
-          id: videoInfo.id,
-          status: STATUS.FAIL
-        }
-        // store.set(`taskList.${videoInfo.id}`, {
-        //   ...videoInfo,
-        //   ...updateData
-        // })
-        // store.set(`taskList.${videoInfo.id}`, Object.assign(videoInfo, updateData))
-        // 防止最后一次节流把错误状态给覆盖掉
-        // await sleep(500)
-        event.reply('download-video-status', updateData)
-        updateStore(videoInfo.id, Object.assign(videoInfo, updateData))
-      }),
+    processVideo(),
     fs.createWriteStream(videoInfo.filePathList[2])
   )
 

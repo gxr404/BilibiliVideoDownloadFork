@@ -28,6 +28,10 @@ const getDownloadList = async (videoInfo: VideoData, selected: number[], quality
       // 判断当前数据是否有下载地址列表，有则直接用，没有再去请求
       const downloadUrl: DownloadUrl = { video: '', audio: '' }
       const videoUrl = videoInfo.video.find(item => item.id === quality && item.cid === currentCid)
+      // Test
+      // if (videoUrl) {
+      //   videoUrl.url = videoUrl?.url.replace(/https:\/\/.*?\//, 'https://upos-sz-mirrorcosov.bilivideo.com/')
+      // }
       const audioUrl = getHighQualityAudio(videoInfo.audio)
       // console.log('videoInfo', videoInfo)
       // console.log('audio url', audioUrl)
